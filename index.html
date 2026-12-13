@@ -109,6 +109,8 @@
     }
 
     h1 {
+      align-items: center;
+      justify-content: center;
       font-size: 40px;
       margin-bottom: 5px;
       color: #fff;
@@ -117,6 +119,8 @@
     .subtitle {
       font-size: 20px;
       margin-bottom: 25px;
+      align-items: center;
+      justify-content: center;
       color: #bbb;
     }
 
@@ -154,6 +158,8 @@
 
     /* RESULTS */
     .result {
+      align-items: center;
+      justify-content: center;
       margin-top: 32px;
       font-size: 30px;
       line-height: 1.8;
@@ -175,9 +181,13 @@
     .sugarstar-image {
       width: 200px;
       margin-top: 10px;
+      align-items: center;
+      justify-content: center;
     }
 
     .big {
+      align-items: center;
+      justify-content: center;
       font-size: 40px;
       font-weight: bold;
     }
@@ -264,7 +274,7 @@
   <div class="main">
     <div class="calculator-wrapper">
       <div class="calculator">
-        <img src="wonder_logo.png" class="logo">
+        <img src="wonder_logo.png" class="logo" onclick="toggleMode()" style="cursor:pointer;">
         <h1>Flower Coin Calculator</h1>
         <div class="subtitle">
           Enter your Standee and Flower Coin count after Shop IV to see required Coin Galores!
@@ -310,16 +320,17 @@
 </div>
 
 <script>
-  const TOTAL_STANDEES = 144;
+  let TOTAL_STANDEES = 144;
   const STANDEE_COST = 30;
   const COIN_GALORE = 54;
   const MAX_GALORES = 7;
+  let isSwitch2 = false;
 
-  const standeesInput = document.getElementById('standees');
-  const coinsInput = document.getElementById('coins');
-  const futureInput = document.getElementById('futureCoins');
-  const futureValue = document.getElementById('futureValue');
-  const resultDiv = document.getElementById('result');
+  let standeesInput = document.getElementById('standees');
+  let coinsInput = document.getElementById('coins');
+  let futureInput = document.getElementById('futureCoins');
+  let futureValue = document.getElementById('futureValue');
+  let resultDiv = document.getElementById('result');
 
   // Load standee/coin count
   const savedStandees = localStorage.getItem("standees");
@@ -335,6 +346,243 @@
   futureInput.value = initialFuture;
   futureValue.innerText = initialFuture;
 
+  // ✅ Build the Switch 2 4-panel layout
+  function buildSwitch2Layout() {
+    isSwitch2 = true;
+    localStorage.setItem("mode", "switch2");
+    TOTAL_STANDEES = 156;
+
+    document.body.style.background = 'url("background_switch2.jpg") no-repeat center center fixed';
+    document.body.style.backgroundSize = 'cover';
+
+    document.querySelector(".container").innerHTML = `
+      <!-- LEFT PANEL -->
+      <div class="side" style="flex: 0 0 320px; display:flex; flex-direction:column; gap:15px;">
+        <div class="panel">
+          <button class="toggle-btn" onclick="togglePanel('rightPanel')">
+            Notes
+          </button>
+          <div id="rightPanel" class="panel-content">
+            <ul class="notes-list">
+              <li>Adjust Future Coins for more safe or risky coin routing</li>
+              <li>30+ Spare Coins -> SKIP the Goomba Poplin NPC</li>
+              <li>If you only need 3 Coin Galores, warp to Hurry Hurry! for the World 1 Shop instead</li>
+            </ul>
+          </div>
+        </div>
+        <div class="panel">
+          <button class="toggle-btn" onclick="togglePanel('leftPanel')">
+            Coin Galore Locations/Priority
+          </button>
+          <div id="leftPanel" class="panel-content">
+            <ul class="notes-list">
+              <li>Petal Isles (Robbird Cove)</li>
+              <li>World 5 (Loyal Poplin House)</li>
+              <li>World 3 (Hoppycat Trial)</li>
+              <li>World 1 (Bulrush Coming Through!)</li>
+              <li>World 2 (Pokipede Pass)</li>
+              <li>World 6 (Observatory 1)</li>
+              <li>World 4 (Armads on the Roll)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- STANDEE CALCULATOR PANEL -->
+      <div class="side" style="flex:1; max-width:450px;">
+        <div class="panel">
+          <div style="text-align:center;">
+            <img src="wonder_logo_switch2.png" class="logo" onclick="toggleMode()" style="cursor:pointer;">
+          </div>
+          <div id="standeeCalc"></div>
+        </div>
+      </div>
+
+      <!-- DECORATION PANEL -->
+      <div class="side" style="flex: 0 0 600px; max-width:600px;">
+        <div class="panel">
+          <div style="text-align:center;">
+            <div style="display:flex; align-items:center; justify-content:center; gap:12px;">
+              <img src="bellabel.png" id="decorationLogo" style="height:145px;">
+              <div style="display:flex; flex-direction:column; justify-content:center;">
+                <span style="color:white; font-size:35px; font-weight:bold;">
+                  Decoration Calculator
+                </span>
+                <span style="color:#bbb; font-size:16px;">
+                  Enter initial flower values after gamble phase, click flower image when stock is purchased. Only buy required stocks!
+                </span>
+              </div>
+            </div>
+          </div>
+          <div id="decorationCalc" style="
+              display:grid; 
+              grid-template-columns:repeat(6,1fr); 
+              gap:10px; 
+              max-height:none; /* remove scroll */
+              overflow-y:visible; /* show everything without scroll */
+          ">
+          </div>
+        </div>
+      </div>
+    `;
+
+    // Insert the standee calculator HTML
+    document.getElementById("standeeCalc").innerHTML = `
+      <h1 style="text-align:center;">Flower Coin Calculator</h1>
+      <div class="subtitle" style="text-align:center;">
+        Enter your Standee and Flower Coin count after Shop IV to see required Coin Galores!
+      </div>
+
+      <div class="input-group">
+        <img src="standee.png">
+        <input id="standees" type="number" value="${standeesInput.value}">
+      </div>
+
+      <div class="input-group">
+        <img src="coin.png">
+        <input id="coins" type="number" value="${coinsInput.value}">
+      </div>
+
+      <div class="slider-label" style="text-align:center;">
+        Future Coins: <span id="futureValue"></span>
+      </div>
+      <input id="futureCoins" type="range" min="310" max="330" value="${futureInput.value}">
+
+      <div class="result" id="result"></div>
+    `;
+
+    // Re-hook event listeners
+    reattachCalcEvents();
+
+    // Delay flower rendering slightly to ensure container exists
+    setTimeout(() => renderFlowers(), 0);
+  }
+
+  // ✅ Clean toggleMode using buildSwitch2Layout
+  function toggleMode() {
+    if (!isSwitch2) {
+      buildSwitch2Layout();
+    } else {
+      // Switch back to Switch 1 layout
+      isSwitch2 = false;
+      localStorage.setItem("mode", "switch1");
+      TOTAL_STANDEES = 144;
+
+      document.body.style.background = 'url("background.jpg") no-repeat center center fixed';
+      document.body.style.backgroundSize = 'cover';
+
+      document.querySelector(".container").innerHTML = `
+        <!-- LEFT PANEL -->
+        <div class="side">
+          <div class="panel">
+            <button class="toggle-btn" onclick="togglePanel('leftPanel')">
+              Coin Galore Locations/Priority
+            </button>
+            <div id="leftPanel" class="panel-content">
+              <ul class="notes-list">
+                <li>Petal Isles (Robbird Cove)</li>
+                <li>World 5 (Loyal Poplin House)</li>
+                <li>World 3 (Hoppycat Trial)</li>
+                <li>World 1 (Bulrush Coming Through!)</li>
+                <li>World 2 (Pokipede Pass)</li>
+                <li>World 6 (Observatory 1)</li>
+                <li>World 4 (Armads on the Roll)</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN CALCULATOR -->
+        <div class="main">
+          <div class="calculator-wrapper">
+            <div class="calculator">
+              <img src="wonder_logo.png" class="logo" onclick="toggleMode()" style="cursor:pointer;">
+              <h1>Flower Coin Calculator</h1>
+              <div class="subtitle">
+                Enter your Standee and Flower Coin count after Shop IV to see required Coin Galores!
+              </div>
+
+              <div class="input-group">
+                <img src="standee.png">
+                <input id="standees" type="number" value="${standeesInput.value}">
+              </div>
+
+              <div class="input-group">
+                <img src="coin.png">
+                <input id="coins" type="number" value="${coinsInput.value}">
+              </div>
+
+              <div class="slider-label">
+                Future Coins: <span id="futureValue"></span>
+              </div>
+              <input id="futureCoins" type="range" min="310" max="330" value="${futureInput.value}">
+
+              <div class="result" id="result"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div class="side">
+          <div class="panel">
+            <button class="toggle-btn" onclick="togglePanel('rightPanel')">
+              Notes
+            </button>
+            <div id="rightPanel" class="panel-content">
+              <ul class="notes-list">
+                <li>Adjust Future Coins for more safe or risky coin routing</li>
+                <li>30+ Spare Coins -> SKIP the Goomba Poplin NPC</li>
+                <li>If you only need 3 Coin Galores, warp to Hurry Hurry! for the World 1 Shop instead</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Re-hook input listeners
+      reattachCalcEvents();
+    }
+  }
+
+  // ✅ Call the correct mode on page load
+  const savedMode = localStorage.getItem("mode");
+  if (savedMode === "switch2") {
+    buildSwitch2Layout(); // ensures DOM exists, flowers render
+  } else {
+    isSwitch2 = false;
+    localStorage.setItem("mode", "switch1");
+  }
+
+
+  function reattachCalcEvents() {
+    // Re-assign the global input references to the current DOM
+    standeesInput = document.getElementById('standees');
+    coinsInput = document.getElementById('coins');
+    futureInput = document.getElementById('futureCoins');
+    futureValue = document.getElementById('futureValue');
+    resultDiv = document.getElementById('result');
+
+    standeesInput.addEventListener("input", () => {
+      localStorage.setItem("standees", standeesInput.value);
+      calculate();
+    });
+
+    coinsInput.addEventListener("input", () => {
+      localStorage.setItem("coins", coinsInput.value);
+      calculate();
+    });
+
+    futureInput.addEventListener("input", () => {
+      futureValue.innerText = futureInput.value;
+      localStorage.setItem("futureCoins", futureInput.value);
+      calculate();
+    });
+
+    // Initialize display
+    futureValue.innerText = futureInput.value;
+    calculate();
+  }
+
   function togglePanel(id) {
     const panel = document.getElementById(id);
     panel.style.display = panel.style.display === "none" ? "block" : "none";
@@ -344,6 +592,8 @@
     const standees = Number(standeesInput.value);
     const coins = Number(coinsInput.value);
     const futureCoins = Number(futureInput.value);
+    let resultDiv = document.getElementById("result");
+    if (!resultDiv) return; // safety check
 
     if (isNaN(standees) || isNaN(coins)) return;
 
@@ -389,11 +639,13 @@
     const remainingCoins = coinsNeeded - maxPossible;
 
     resultDiv.innerHTML = `
-      <div class="big bad" style="color: red;">
-        SUGARSTAR: ${remainingCoins}
+      <div style="display:flex; flex-direction:column; align-items:center;">
+        <div class="big bad" style="color:red; text-align:center;">
+          SUGARSTAR: ${remainingCoins}
+        </div>
+        <img src="sugarstar.png" class="sugarstar-image">
+        <div>Total Coins Needed: ${coinsNeeded}</div>
       </div>
-      <img src="sugarstar.png" class="sugarstar-image">
-      <div>Total Coins Needed: ${coinsNeeded}</div>
     `;
   }
 
@@ -412,6 +664,153 @@
     localStorage.setItem("futureCoins", futureInput.value);
     calculate();
   });
+
+  // 1️⃣ Flower Data & Rendering for all 26 flowers
+  const flowers = [
+    {id:"f0", img:"misty.png", required:48},
+    {id:"f1", img:"diamond.png", required:30},
+    {id:"f2", img:"blue_pop.png", required:19},
+    {id:"f3", img:"butterfly.png", required:36},
+    {id:"f4", img:"chilly.png", required:16},
+    {id:"f5", img:"champion.png", required:15},
+    {id:"f6", img:"purple_pop.png", required:21},
+    {id:"f7", img:"prickly.png", required:21},
+    {id:"f8", img:"twin_hearts.png", required:51},
+    {id:"f9", img:"candy.png", required:16},
+    {id:"f10", img:"tranquil.png", required:46},
+    {id:"f11", img:"many_petals.png", required:31},
+    {id:"f12", img:"radiant.png", required:42},
+    {id:"f13", img:"two-lips.png", required:25},
+    {id:"f14", img:"lively.png", required:48},
+    {id:"f15", img:"mushroom.png", required:19},
+    {id:"f16", img:"bashful.png", required:31},
+    {id:"f17", img:"pom-pom.png", required:31},
+    {id:"f18", img:"twinkle.png", required:36},
+    {id:"f19", img:"why-why.png", required:9},
+    {id:"f20", img:"enchanting.png", required:24},
+    {id:"f21", img:"desert.png", required:4},
+    {id:"f22", img:"billow.png", required:25},
+    {id:"f23", img:"swirly.png", required:30},
+    {id:"f24", img:"fungi.png", required:9},
+    {id:"f25", img:"cuddle.png", required:25}
+  ];
+
+  let waterTextSpan; // global reference
+
+  function renderFlowers() {
+    const container = document.getElementById("decorationCalc");
+    if (!container) return;
+
+    container.innerHTML = "";
+    container.style.display = "grid";
+    container.style.marginTop = "15px";
+    container.style.gridTemplateColumns = "repeat(6, 1fr)";
+    container.style.gap = "10px";
+
+    // reset global reference for water text
+    waterTextSpan = null;
+
+    // ----- CREATE FLOWERS -----
+    flowers.forEach((f, index) => {
+      const val = localStorage.getItem("flower_" + f.id) || 0;
+
+      const div = document.createElement("div");
+      div.className = "flower-card";
+      div.style.textAlign = "center";
+      div.innerHTML = `
+        <img src="${f.img}" style="width:50px; cursor:pointer; margin-bottom:5px;" onclick="addFive('${f.id}')">
+        <input type="number" id="flower_${f.id}" value="${val}" style="width:40px; text-align:center; margin-bottom:5px;">
+        <div id="info_${f.id}" class="flower-info" style="color:white; font-size:16px;"></div>
+      `;
+      container.appendChild(div);
+
+      // use closure to avoid stale references
+      const inputEl = div.querySelector(`#flower_${f.id}`);
+      inputEl.addEventListener("input", () => updateFlower(f));
+
+      updateFlower(f);
+    });
+
+    // ----- BOTTOM ROW: Bellabel Water -----
+    const waterDiv = document.createElement("div");
+    waterDiv.style.display = "flex";
+    waterDiv.style.alignItems = "center";
+    waterDiv.style.gap = "5px";
+
+    const waterImg = document.createElement("img");
+    waterImg.src = "bellabel_water.png";
+    waterImg.style.width = "40px";
+    waterDiv.appendChild(waterImg);
+
+    const waterText = document.createElement("span");
+    waterText.style.color = "white";
+    waterDiv.appendChild(waterText);
+    waterTextSpan = waterText; // reset global reference
+
+    container.appendChild(waterDiv);
+
+    // ----- BOTTOM ROW: Reset Button -----
+    const resetDiv = document.createElement("div");
+    resetDiv.style.display = "flex";
+    resetDiv.style.alignItems = "center";
+
+    const resetBtn = document.createElement("button");
+    resetBtn.innerText = "Reset Flowers";
+    resetBtn.style.padding = "6px 12px";
+    resetBtn.onclick = () => {
+      flowers.forEach(f => {
+        localStorage.setItem("flower_" + f.id, 0);
+        const input = document.getElementById("flower_" + f.id);
+        if (input) input.value = 0;
+        updateFlower(f);
+      });
+    };
+    resetDiv.appendChild(resetBtn);
+    container.appendChild(resetDiv);
+
+    // ----- FILL LAST ROW IF NEEDED -----
+    const totalCells = flowers.length + 2; // flowers + water + reset
+    const remainder = totalCells % 6;
+    if (remainder > 0) {
+      for (let i = remainder; i < 6; i++) {
+        const emptyDiv = document.createElement("div");
+        container.appendChild(emptyDiv);
+      }
+    }
+
+    updateBottomRowInfo();
+  }
+
+  function updateBottomRowInfo() {
+    if (!waterTextSpan) return;
+    const totalStocks = flowers.reduce((sum, f) => {
+      const val = Number(document.getElementById("flower_" + f.id)?.value || 0);
+      const remaining = Math.max(0, f.required - val);
+      return sum + Math.ceil(remaining / 5);
+    }, 0);
+    waterTextSpan.innerText = totalStocks * 10;
+  }
+
+  function updateFlower(f) {
+    const val = Number(document.getElementById("flower_" + f.id)?.value || 0);
+    localStorage.setItem("flower_" + f.id, val);
+
+    const remaining = Math.max(0, f.required - val);
+    const stocks = Math.ceil(remaining / 5);
+
+    const infoEl = document.getElementById("info_" + f.id);
+    if (infoEl) {
+      infoEl.innerText = remaining === 0 ? "Done!" : `${stocks} stocks (${remaining})`;
+    }
+
+    updateBottomRowInfo();
+  }
+
+  function addFive(id){
+    const input = document.getElementById("flower_" + id);
+    input.value = Number(input.value || 0) + 5;
+    input.dispatchEvent(new Event("input")); // triggers updateFlower
+  }
 
   calculate();
 </script>
